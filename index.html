@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BioByte Anatomy</title>
+    </head>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        :root { --cyan: #00f3ff; --red: #ff2a2a; --dark-red: #8b0000; --green: #00ff66; --bg-dark: #0a0e14; --skin: #e0ac69; --gold: #ffd700; }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Share Tech Mono', monospace; 
+            background-color: var(--bg-dark); 
+            color: var(--cyan); 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 1.5vh; 
+            padding: 1.5vh 2vw; 
+            overflow: hidden; 
+            margin: 0; 
+            width: 100vw;
+            height: 100vh; 
+            transition: background 0.5s; 
+        }
+        
+        #rotate-notice {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-dark); z-index: 10000; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 20px;
+        }
+        
+        @media screen and (orientation: portrait) {
+            #rotate-notice { display: flex; }
+        }
+
+        .cyber-panel { background: rgba(0, 30, 40, 0.4); border: 1px solid var(--cyan); box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); border-radius: 4px; padding: 1vh 1vw; }
+        
+        .credits {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            font-size: clamp(1.2em, 1.5vw, 0.75em);
+            color: rgba(0, 243, 255, 0.6);
+            text-align: left;
+            line-height: 1.5;
+            border-left: 2px solid var(--cyan);
+            padding-left: 10px;
+        }
+        .version { position: absolute; bottom: 15px; right: 20px; font-size: clamp(0.6em, 1.5vw, 0.85em); color: var(--green); opacity: 0.7; font-weight: bold; }
+        
+        #danger-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; box-shadow: inset 0 0 100px rgba(255, 0, 0, 0); z-index: 9998; transition: 0.3s; }
+        
+        @keyframes heart-pulse { 
+            0% { box-shadow: inset 0 0 50px rgba(255, 0, 0, 0); }
+            50% { box-shadow: inset 0 0 150px rgba(255, 0, 0, 0.8); }
+            100% { box-shadow: inset 0 0 50px rgba(255, 0, 0, 0); }
+        }
+        .critical-hit { animation: heart-pulse 0.6s infinite !important; }
+        #leaderboard { 
+            position: absolute; 
+            top: 1.5vh; 
+            left: 2vw; 
+            z-index: 1001; 
+            min-width: 160px; 
+            pointer-events: none;
+        }
+        .lb-title { 
+            color: var(--cyan); 
+            font-weight: bold; 
+            border-bottom: 1px dashed var(--cyan); 
+            margin-bottom: 5px; 
+            padding-bottom: 2px; 
+            text-align: center; 
+            font-size: clamp(0.7em, 1.8vw, 0.9em);
+        }
+        .lb-beta { 
+            color: var(--red); 
+            font-size: 0.7em; 
+            vertical-align: super; 
+            animation: pulse 1.5s infinite;
+        }
+        .lb-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 4px; 
+            font-size: clamp(0.6em, 1.5vw, 0.8em);
+        }
+        ::-webkit-scrollbar {
+         display: none;
+        }
+
+        body {
+            -ms-overflow-style: none;  /* Ẩn cho IE và Edge */
+            scrollbar-width: none;  /* Ẩn cho Firefox */
+        }
+        .lb-name { color: #fff; }
+        .lb-stats { font-family: monospace; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        #user-profile { position: absolute; top: 1.5vh; right: 2vw; text-align: right; z-index: 1001; min-width: 150px; }
+        #user-name-display { color: var(--gold); font-weight: bold; cursor: pointer; border-bottom: 1px dashed var(--gold); font-size: clamp(0.8em, 2vw, 1em); touch-action: none; }
+        #user-name-display:hover { background: rgba(255, 215, 0, 0.1); }
+        .profile-stat { font-size: clamp(0.6em, 1.5vw, 0.8em); color: #ccc; margin-top: 5px; }
+        .stat-win { color: var(--green); }
+        .stat-loss { color: var(--red); }
+        
+        #header-stats { display: flex; gap: 2vw; width: 100%; max-width: 1200px; height: 6vh; }
+        .stat-box { flex: 1; display: flex; align-items: center; justify-content: center; gap: 1vw; font-size: clamp(0.8em, 2vw, 1.1em); }
+        .hp-bar-bg { flex: 2; height: 1.5vh; background: #222; border: 1px solid var(--red); border-radius: 6px; overflow: hidden; min-width: 50px; }
+        #hp-fill { height: 100%; width: 100%; background: var(--red); transition: width 0.3s linear; }
+        
+        #main-content { display: flex; gap: 1.5vw; width: 100%; max-width: 1200px; flex: 1; min-height: 0; }
+        
+        #left-panel { width: 28%; display: flex; flex-direction: column; gap: 1vh; height: 100%; }
+        #radar-screen { flex: 1; position: relative; background: #000; display: flex; justify-content: center; align-items: center; border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 8px; overflow: hidden; }
+        .body-map { height: 90%; max-width: 180%; object-fit: contain; filter: invert(1) sepia(1) hue-rotate(130deg) brightness(1.2); opacity: 0.3; }
+        .map-zone { position: absolute; border-radius: 50%; opacity: 0; z-index: 10; width: 15%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,0,0,0.8) 0%, transparent 70%); }
+        .zone-active { opacity: 1; animation: zone-flash 1s infinite alternate; }
+        @keyframes zone-flash { from { transform: scale(0.8); } to { transform: scale(1.3); } }
+        
+        #center-panel { width: 72%; display: flex; flex-direction: column; gap: 1vh; height: 100%; }
+        #surgery-area { flex: 1; display: flex; gap: 1.5vw; min-height: 0; }
+        
+        #patient-info { width: 24%; font-size: clamp(0.7em, 1.8vw, 0.85em); border-color: rgba(0, 243, 255, 0.5); display: flex; flex-direction: column; background: rgba(0, 20, 30, 0.8); overflow-y: auto; }
+        .info-header { color: gold; font-weight: bold; border-bottom: 2px double var(--cyan); margin-bottom: 1vh; padding-bottom: 0.5vh; text-align: center; letter-spacing: 1px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 1vh; border-bottom: 1px dashed rgba(0, 243, 255, 0.2); padding-bottom: 0.5vh; }
+        .info-label { color: var(--green); font-weight: bold; }
+        .info-val { color: #fff; text-align: right; }
+        #p-cause { color: #ffaa00; font-style: italic; margin-top: 0.5vh; line-height: 1.3; display: block; text-align: left; }
+        
+        #surgery-table { flex: 1; background: var(--skin); position: relative; border: 2px solid #333; overflow: hidden; cursor: crosshair; }
+        #organ-label { position: absolute; top: 1vh; left: 1vw; font-weight: bold; color: #000; background: rgba(255,255,255,0.9); padding: 0.5vh 1vw; z-index: 5; border-radius: 2px; font-size: clamp(0.7em, 1.5vw, 1em); }
+        
+        #dark-mode-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 50; display: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent 40px, rgba(0,0,0,0.97) 120px);
+        }
+
+        #shock-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none;
+            box-shadow: inset 0 0 200px rgba(255, 0, 0, 0.8); z-index: 9997; display: none;
+            animation: shock-pulse 0.5s infinite;
+        }
+        @keyframes shock-pulse { 0% { opacity: 0.3; } 50% { opacity: 0.8; } 100% { opacity: 0.3; } }
+        #shock-text {
+            position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+            color: #ff0000; font-size: clamp(1.5em, 4vw, 3em); font-weight: bold; text-align: center;
+            text-shadow: 0 0 20px #000000; z-index: 9998; display: none; pointer-events: none; white-space: nowrap;
+        }
+
+        #info-box { height: 6vh; font-size: clamp(0.8em, 2vw, 1em); display: flex; align-items: center; padding-left: 1vw; border: 1px solid var(--cyan); }
+        #status-text { transition: color 0.2s; }
+        .error-text { color: var(--red) !important; font-weight: bold; animation: shake 0.3s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        .wound { position: absolute; transform: translate(-50%, -50%); cursor: pointer; z-index: 10; transition: transform 0.4s ease-out, opacity 0.4s ease-out; touch-action: none; }
+        .cut, .foreign { width: 15vw; max-width: 110px; height: 3vh; display: flex; align-items: center; justify-content: center; background: transparent; }
+        .cut-line { width: 100%; height: 1.5vh; background: #400; border: 2px solid #800; border-radius: 50%; box-shadow: inset 0 0 10px #000; transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s; position: relative; overflow: visible; }
+        .clamped .cut-line { border-color: #fff; box-shadow: 0 0 15px #fff; }
+        .cleaned .cut-line { background: #800; border-color: #892ddf; box-shadow: 0 0 10px #ffaa00; }
+        .stitched .cut-line { height: 4px; background: rgba(0,0,0,0.5); border: none; pointer-events: none; }
+        .stitched .cut-line::before { content: ''; position: absolute; width: 0%; height: 8px; background-image: repeating-linear-gradient(120deg, #222 0, #222 1px, transparent 1px, transparent 8px); top: -2px; left: 0; animation: suture-run 0.6s forwards ease-in-out; }
+        @keyframes suture-run { from { width: 0%; } to { width: 100%; } }
+        
+        .bruise { width: 70px; height: 65px; border-radius: 50%; background: rgba(40, 0, 80, 0.45); filter: blur(6px); transition: all 0.5s;}
+        .bruise.iced { background: rgba(0, 150, 255, 0.4); filter: blur(4px); transform: translate(-50%, -50%) scale(0.8); }
+        .bruise.healed-bruise { width: 20px; height: 18px; background: rgba(60, 40, 20, 0.2); filter: blur(2px); pointer-events: none;}
+     
+        /* CSS cho mảnh kính vỡ */
+        .glass-shard {
+            position: absolute;
+            width: clamp(25px, 4vw, 40px);
+            height: clamp(35px, 6vh, 60px);
+            background: linear-gradient(110deg, rgba(255,255,255,0.4) 0%, rgba(180,240,255,0.8) 40%, rgba(255,255,255,0.9) 60%, rgba(180,240,255,0.4) 100%);
+            z-index: 15;
+            top: -15px; /* Cắm sâu xuống dưới */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease-out;
+            pointer-events: none;
+        }
+
+        #bottom-panel { width: 100%; max-width: 1200px; display: flex; gap: 1vw; justify-content: space-between; height: 15vh; padding: 1vh 1vw; overflow-x: auto; flex-wrap: nowrap;}
+        .tool { flex: 1; border: 1px solid #444; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; background: #111; position: relative; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s; min-width: 60px; touch-action: none; }
+        .tool img { height: 45%; max-height: 55px; object-fit: contain; margin-bottom: 0.5vh; }
+        .tool span { font-size: clamp(0.4em, 1vw, 0.75em); color: #ccc; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; text-align: center; }
+        .tool span b { color: var(--cyan); margin-left: 2px; display: inline-block;}
+        .tool.selected { border-color: var(--cyan); box-shadow: 0 0 15px var(--cyan) inset; border-width: 2px; }
+        .tool:hover { background: #1a1a1a; border-color: #666; }
+        
+        .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; padding: 2vw; text-align: center; }
+        .menu-btn { padding: 2vh 4vw; margin: 1vh; cursor: pointer; font-family: inherit; font-weight: bold; border: 1px solid var(--cyan); background: transparent; color: var(--cyan); width: 100%; max-width: 300px; font-size: clamp(0.8em, 2vw, 1em); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s; touch-action: none; }
+        .menu-btn:hover { background: var(--cyan); color: black; box-shadow: 0 0 20px var(--cyan); transform: scale(1.05); }
+        
+        #achieve-toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: #111; border: 2px solid gold; padding: 1.5vh 3vw; border-radius: 50px; display: flex; align-items: center; gap: 15px; z-index: 9999; transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: max-content; max-width: 90vw; }
+        #achieve-toast.show { top: 20px; }
+        
+        input[type=range], input[type=checkbox] { cursor: pointer; accent-color: var(--cyan); touch-action: none; }
+        .reset-btn { margin-top: 15px; padding: 1vh 2vw; background: rgba(255, 42, 42, 0.1); border: 1px solid var(--red); color: var(--red); cursor: pointer; font-family: inherit; font-size: clamp(0.7em, 1.5vw, 0.8em); transition: background-color 0.3s, color 0.3s; width: 100%; touch-action: none; }
+        .reset-btn:hover { background: var(--red); color: white; }
+        
+        body.hardcore-mode { background-color: #1a0000; }
+        body.hardcore-mode #surgery-table { border: 3px solid var(--dark-red); box-shadow: 0 0 30px rgba(139, 0, 0, 0.5); }
+
+        h1, h2 { font-size: clamp(1.5em, 5vw, 4em); margin-bottom: 2vh; }
+        #achieve-list p { font-size: clamp(0.7em, 1.5vw, 0.9em); margin: 0.5vh 0; }
+        #online-lb-content {
+            max-height: 40vh;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        #online-lb-content::-webkit-scrollbar { width: 4px; }
+        #online-lb-content::-webkit-scrollbar-track { background: rgba(0, 243, 255, 0.05); }
+        #online-lb-content::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+        /* --- GIAO DIỆN HƯỚNG DẪN (TUTORIAL) --- */
+        #tutorial-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10000; display: none; }
+        #tuto-dialog { position: absolute; bottom: 22vh; left: 50%; transform: translateX(-50%); background: rgba(0, 30, 40, 0.95); border: 2px solid var(--cyan); border-radius: 10px; padding: 2vh 3vw; color: white; text-align: center; max-width: 90vw; width: 500px; pointer-events: auto; font-size: clamp(0.8em, 2vw, 1.2em); box-shadow: 0 0 20px var(--cyan); transition: all 0.3s; z-index: 10001;}
+        #tuto-dialog span { color: var(--green); font-weight: bold; }
+        .tuto-btn { margin-top: 15px; background: var(--cyan); color: #000; border: none; padding: 1vh 2vw; font-family: inherit; font-weight: bold; cursor: pointer; border-radius: 5px; font-size: 1em; transition: 0.2s;}
+        .tuto-btn:hover { background: white; box-shadow: 0 0 15px white;}
+        #skip-tuto { position: absolute; top: 2vh; right: 2vw; background: rgba(255, 42, 42, 0.8); color: white; border: 1px solid var(--red); padding: 1vh 2vw; cursor: pointer; font-family: inherit; pointer-events: auto; font-weight: bold; z-index: 10001; display: none; border-radius: 5px;}
+        .tuto-arrow { position: absolute; font-size: clamp(2em, 5vw, 3.5em); color: #ffff00; filter: drop-shadow(0 0 5px black); animation: bounce 0.4s infinite alternate; pointer-events: none; z-index: 10001; display: none; margin-top: -30px; transition: left 0.3s, top 0.3s;}
+        .tuto-highlight { box-shadow: 0 0 20px 5px yellow inset, 0 0 15px yellow !important; border-color: yellow !important; z-index: 9999;}
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+        .tool-btn.active {
+         background-color: var(--cyan);
+        color: var(--bg-dark);
+        box-shadow: 0 0 15px var(--cyan);
+        border: 2px solid #fff;
+        transform: scale(1.05); /* Phóng to nhẹ để tạo điểm nhấn */
+}
+    </style>
+</head>
+<body>
+    <div id="rotate-notice">
+        <span style="font-size: clamp(3em, 8vw, 5em);">🔄</span>
+        <h2 style="color: var(--cyan);">VUI LÒNG XOAY NGANG MÀN HÌNH</h2>
+        <p style="font-size: clamp(1em, 2vw, 1.5em);">Để trải nghiệm phẫu thuật tốt nhất trên BioByte</p>
+    </div>
+    <div id="tutorial-overlay">
+            <div id="tuto-dialog"></div>
+        </div>
+        <button id="skip-tuto" onclick="skipTutorial()">⏭ BỎ QUA HƯỚNG DẪN</button>
+        <div id="tuto-arrow" class="tuto-arrow">⬇️</div>
+    </div>
+    <div id="danger-overlay"></div>
+    <div id="shock-overlay"></div>
+    <div id="shock-text">SỐC PHẢN VỆ! TIÊM ADRENALINE: 5s</div>
+    
+    <div id="leaderboard" class="cyber-panel">
+        <div class="lb-title">TOP BÁC SĨ TOÀN CẦU <span class="lb-beta">LIVE</span></div>
+        <div id="online-lb-content">
+            <div class="lb-row"><span class="lb-name">Đang tải...</span></div>
+        </div>
+    </div>
+    <div id="user-profile" class="cyber-panel">
+        <div id="user-name-display" onclick="changeName(event)">BÁC SĨ: ---</div>
+        <div class="profile-stat">
+            CỨU SỐNG: <span id="stat-win-count" class="stat-win">0</span> | 
+            TỬ VONG: <span id="stat-loss-count" class="stat-loss">0</span>
+        </div>
+        <div class="profile-stat" style="border-top: 1px solid rgba(0,243,255,0.1); margin-top: 5px; padding-top: 5px;">
+            CHUỖI THẮNG: <span id="stat-streak-count" style="color: #ffaa00; font-weight: bold;">0</span> 🔥
+        </div>
+    </div>
+    <div id="achieve-toast">
+        <span style="font-size: clamp(1.5em, 3vw, 2em);">🏆</span>
+        <div>
+            <div style="color: gold; font-weight: bold; font-size: clamp(0.6em, 1.2vw, 0.8em);">MỞ KHÓA THÀNH TỰU</div>
+            <div id="toast-name" style="color: white; font-size: clamp(0.8em, 1.5vw, 1em);">Bác sĩ tập sự</div>
+        </div>
+    </div>
+
+    <div id="main-menu" class="overlay">
+        <div id="auth-section" style="margin-bottom: 15px;">
+            <button id="btn-login" class="menu-btn" style="border-color: #4285F4; color: #4285F4;" onclick="window.loginGoogle()">
+                🔵 ĐĂNG NHẬP GOOGLE TO PLAY ONLINE
+            </button>
+            <button id="btn-logout" class="menu-btn" style="display:none; border-color: #888; color: #888;" onclick="window.logout()">
+                🚪 ĐĂNG XUẤT
+            </button>
+        </div>
+        <h1 style="color: var(--green); text-shadow: 0 0 20px rgba(0,255,102,0.4);">BioByte Anatomy</h1>
+        <button class="menu-btn" onpointerdown="uiClick(); startTutorial()">HƯỚNG DẪN</button>
+        <button class="menu-btn" style="border-color: var(--green); color: var(--green)" onpointerdown="uiClick(); showDifficulty()">PHẪU THUẬT NGAY</button>
+        <button class="menu-btn" onpointerdown="uiClick(); togglePop('settings')">CÀI ĐẶT</button>
+        <button class="menu-btn" style="border-color: orange; color: orange" onpointerdown="uiClick(); togglePop('achieve')">THÀNH TỰU</button>
+        <div class="credits"><b>DEVELOPER:</b> Văn Hoàng<br><b>TESTER:</b> Nhật Khang<br><b>PROPAGANDIST:</b> Gia Minh</div>
+        <div class="version" onclick="uiClick(); togglePop('changelog')" style="cursor: pointer; display: flex; align-items: center; gap: 5px;">v4.9.12 Online-release<span id="version-notif" style="background: var(--red); color: white; border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 10px; animation: pulse 1.5s infinite;">!</span></div>
+    </div>
+    <div id="changelog" class="overlay" style="display:none">
+    <h2 style="color: var(--green);">Thông tin cập nhật</h2>
+    <div class="cyber-panel" style="width: 100%; max-width: 500px; text-align: left; padding: 2vh 2vw; max-height: 60vh; overflow-y: auto;">
+        <p style="color: var(--cyan); font-weight: bold; border-bottom: 1px solid var(--cyan);">v4.9.12 online-release (1575 dòng code)</p>
+        <ul style="list-style-type: '- '; padding-left: 20px; line-height: 1.6;">
+            <li>Hỗ trợ chơi Online và Lưu dữ liệu Cloud qua Google.</li>
+            <li>Hệ thống hướng dẫn được làm lại toàn bộ.</li>
+            <li>Thêm bảng xếp hạng chính thức được chơi thông qua tài khoản Google.</li>
+            <li>Thêm công cụ mới: Kẹp gắp (dùng để lấy dị vật), Andrenaline (tiêm vào bệnh nhân khi sốc phản vệ)</li>
+            <li>Thêm hiệu ứng sốc phản vệ (Cần tiêm andrenaline trong vòng 5 giây)</li>
+            <li>Sửa bug ẩn ý trong dòng code để tối ưu.</li>
+            <li>Thay đổi dạng vết thương (vết bầm tím)</li>
+            <li>Thêm thành tựu mới và ẩn ý.</li>
+            <li>Tối ưu dòng code</li>
+            <li>Sửa bug</li>
+        </ul>
+        <p style="color: var(--cyan); font-weight: bold; border-bottom: 1px solid var(--cyan);">v4.9.10 release (990 dòng code)</p>
+        <ul style="list-style-type: '- '; padding-left: 20px; line-height: 1.6;">
+            <li>Xóa bỏ dòng code dư thừa không cần thiết.</li>
+            <li>Chỉnh sửa bảng xếp hạng để tiến vào hoạt động chính thức</li>
+            <li>Tối ưu dòng code</li>
+            <li>Sửa bug</li>
+        </ul>
+        <p style="color: var(--cyan); font-weight: bold; border-bottom: 1px solid var(--cyan);">v4.9 BETA (785 dòng code)</p>
+        <ul style="list-style-type: '- '; padding-left: 20px; line-height: 1.6;">
+            <li>Buff thời gian và cân bằng lại chế độ hardcore</li>
+            <li>Thêm bảng xếp hạng beta.</li>
+            <li>Sửa lỗi hiện thị vết thương</li>
+            <li>Sửa bug</li>
+     </ul>
+    </div>
+    <button class="menu-btn" onpointerdown="uiClick(); markReadChangelog()">ĐÃ HIỂU</button>
+    </div>
+    <div id="settings" class="overlay" style="display:none">
+        <h2 style="color: var(--cyan);">HỆ THỐNG CÀI ĐẶT</h2>
+        <div class="cyber-panel" style="width: 100%; max-width: 400px; padding: 3vh 3vw; margin-bottom: 2vh; text-align: center;">
+            <div style="margin-bottom: 2vh; text-align: left;">
+                <p>ÂM THANH (SFX): <span id="val-sfx">80</span>%</p>
+                <input type="range" id="vol-sfx" min="0" max="100" value="80" style="width:100%" oninput="updateSettings()">
+            </div>
+            <div style="margin-bottom: 2vh; text-align: left;">
+                <p>NHẠC NỀN (BGM): <span id="val-bgm">50</span>%</p>
+                <input type="range" id="vol-bgm" min="0" max="100" value="50" style="width:100%" oninput="updateSettings()">
+            </div>
+            <hr style="border: 0; border-top: 1px dashed rgba(0,243,255,0.2); margin: 2vh 0;">
+            <div style="margin-bottom: 2vh; text-align: left; display: flex; align-items: center; justify-content: space-between;">
+                <p style="margin: 0; color: #ffaa00;">CHẾ ĐỘ BÓNG TỐI (THỬ THÁCH):</p>
+                <input type="checkbox" id="toggle-dark-mode" style="width: 25px; height: 25px;" onchange="updateSettings()">
+            </div>
+            <hr style="border: 0; border-top: 1px solid rgba(0,243,255,0.2); margin: 2vh 0;">
+            <button class="reset-btn" onpointerdown="resetData()">♻️ RESET TOÀN BỘ DỮ LIỆU</button>
+        </div>
+        <button class="menu-btn" onpointerdown="uiClick(); togglePop('settings')">ĐÓNG & LƯU</button>
+    </div>
+
+    <div id="achieve" class="overlay" style="display:none">
+        <h2 style="color: orange;">THÀNH TỰU</h2>
+        <div class="cyber-panel" id="achieve-list" style="width: 100%; max-width: 800px; text-align: left; line-height: 1.8; max-height: 60vh; overflow-y: auto; padding: 2vh 2vw;">
+            <p>🏅 Cứu tinh học đường: Chơi chế độ dễ. <span id="ach-easy">❌</span></p>
+            <p>🏅 Hậu duệ Hải Thượng: Chơi chế đô bình thường. <span id="ach-medium">❌</span></p>
+            <p>🏅 Bàn tay vàng: Chơi chế độ khó. <span id="ach-hard">❌</span></p>
+            <p>💀 Huyền thoại y khoa: Chơi chế đô hardcore. <span id="ach-hardcore">❌</span></p>
+            <p>🔥 [SÁT THỦ] Bác sĩ bất bại: Đạt chuỗi thắng 5 trận liên tiếp. <span id="ach-win-streak">❌</span></p>
+            <p>⚡ [TỐC ĐỘ] Phù thủy thời gian: Thắng khi thời gian còn trên 40 giây. <span id="ach-fast">❌</span></p>
+            <p>💀 [ÁC MA] Kẻ thanh trừng: Bệnh nhân tử vong quá 50 lần. <span id="ach-killer">❌</span></p>
+            <p>🧧 [HARDCORE] Tộc trưởng Độ Mixi: Xuất hiện ngẫu nhiên khi tên bệnh nhân là "Phùng Thanh Độ". <span id="ach-mixi">❌</span></p>
+            <p>㊙️ Bí mật: không biết(bấm tất cả các phím ở game chính). <span id="ach-secret">❌</span></p>
+            <p>⚡ [TỐC ĐỘ] Nhát cắt tử thần: Thắng Hardcore > 20s. <span id="ach-god-speed">❌</span></p>
+            <p>🧘 [CHÍNH XÁC] Sự tĩnh lặng: Không thao tác sai. <span id="ach-perfect">❌</span></p>
+            <p>🏥 [MAY MẮN] Trạm cấp cứu cuối cùng: Thắng khi HP < 5%. <span id="ach-clutch">❌</span></p>
+            <p>🧬 [CỐNG HIẾN] Kỷ nguyên công nghệ: Cứu sống 100 ca. <span id="ach-century">❌</span></p>
+            <p>🔦 [THỬ THÁCH] Mổ đêm: Hoàn thành ca mổ khi đang trong trạng thái Sốc (màn hình đỏ nháy). <span id="ach-blind-surgery">❌</span></p>
+            <p>💎 [SIÊU CẤP] Bàn tay kim cương: Thắng Hardcore mà không sai bước nào + dưới 25s. <span id="ach-god-tier">❌</span></p>
+        </div>
+        <button class="menu-btn" onpointerdown="uiClick(); togglePop('achieve')">QUAY LẠI</button>
+    </div>
+
+    <div id="diff-menu" class="overlay" style="display:none">
+        <h2>CHỌN MỨC ĐỘ NGUY CẤP</h2>
+        <button class="menu-btn" style="color:var(--green)" onpointerdown="uiClick(); startGame('easy')">THỰC TẬP (DỄ)</button>
+        <button class="menu-btn" style="color:orange" onpointerdown="uiClick(); startGame('medium')">CHUYÊN KHOA (VỪA)</button>
+        <button class="menu-btn" style="color:var(--red)" onpointerdown="uiClick(); startGame('hard')">CẤP CỨU (KHÓ)</button>
+        <button class="menu-btn" style="color:var(--dark-red); border-color: var(--dark-red); background: rgba(139,0,0,0.1)" onpointerdown="uiClick(); startGame('hardcore')">TỬ THẦN (HARDCORE)</button>
+    </div>
+    <div id="header-stats">
+        <div class="cyber-panel stat-box">💓 <span id="hr-text">-- BPM</span></div>
+        <div class="cyber-panel stat-box" style="flex:2">🩸 MÁU <div class="hp-bar-bg"><div id="hp-fill"></div></div></div>
+        <div class="cyber-panel stat-box">⏱️ <span id="time-text">00:00</span></div>
+    </div>
+
+    <div id="main-content">
+        <div id="left-panel">
+            <div id="radar-screen" class="cyber-panel">
+                <img id="body-map-img" class="body-map" src="boy.jpg">
+                <div id="loc-head" class="map-zone" style="top:5%; left:43%;"></div>
+                <div id="loc-chest" class="map-zone" style="top:22%; left:43%;"></div>
+                <div id="loc-arm-l" class="map-zone" style="top:25%; left:25%;"></div>
+                <div id="loc-arm-r" class="map-zone" style="top:25%; left:62%;"></div>
+                <div id="loc-abd-u" class="map-zone" style="top:35%; left:43%;"></div>
+                <div id="loc-leg-l" class="map-zone" style="top:70%; left:33%;"></div>
+                <div id="loc-leg-r" class="map-zone" style="top:70%; left:53%;"></div>
+            </div>
+        </div>
+        <div id="center-panel">
+            <div id="surgery-area">
+                <div id="patient-info" class="cyber-panel">
+                    <div class="info-header">HỒ SƠ BỆNH NHÂN</div>
+                    <div class="info-row"><span class="info-label">TÊN:</span><span id="p-name" class="info-val">---</span></div>
+                    <div class="info-row"><span class="info-label">CHI TIẾT:</span><span class="info-val"><span id="p-age">--</span>tuổi | <span id="p-gender">--</span></span></div>
+                    <div style="margin-top: 1vh;"><span class="info-label">CHẨN ĐOÁN:</span><span id="p-cause" class="info-val">---</span></div>
+                </div>
+                <div id="surgery-table" class="cyber-panel">
+                    <div id="dark-mode-overlay"></div>
+                    <div id="organ-label">PHÒNG CHỜ</div>
+                </div>
+            </div>
+            <div id="info-box" class="cyber-panel"><span id="status-text">>HỆ THỐNG SẴN SÀNG.</span></div>
+        </div>
+    </div>
+
+    <div id="bottom-panel" class="cyber-panel">
+        <div id="t1" class="tool selected" onpointerdown="selectTool('ice', this)"><img src="ice.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>🧊</text></svg>'" alt="ice"><span>CHƯỜM LẠNH<b>1</b></span></div>
+        <div id="t2" class="tool" onpointerdown="selectTool('heat', this)"><img src="heat.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>🔥</text></svg>'" alt="heat"><span>CHƯỜM ẤM<b>2</b></span></div>
+        <div id="t3" class="tool" onpointerdown="selectTool('clamp', this)"><img src="clamp.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>✂️</text></svg>'" alt="clamp"><span>CẦM MÁU<b>3</b></span></div>
+        <div id="t4" class="tool" onpointerdown="selectTool('betadine', this)"><img src="betadine.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>💧</text></svg>'" alt="betadine"><span>SÁT TRÙNG<b>4</b></span></div>
+        <div id="t5" class="tool" onpointerdown="selectTool('suture', this)"><img src="suture.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>🪡</text></svg>'" alt="suture"><span>KIM KHÂU<b>5</b></span></div>
+        <div id="t6" class="tool" onpointerdown="selectTool('forceps', this)"><img src="forceps.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>🥢</text></svg>'" alt="forceps"><span>KẸP GẮP<b>6</b></span></div>
+        <div id="t7" class="tool" onpointerdown="selectTool('adrenaline', this)"><img src="adrenaline.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%2280%22 font-size=%2280%22>💉</text></svg>'" alt="adrenaline"><span>ADRENALINE<b>7</b></span></div>
+   </div>
+    <div id="end-screen" class="overlay" style="display:none">
+        <h1 id="end-title">KẾT THÚC</h1>
+        <div id="end-stats" style="margin-bottom: 2vh; color: gold; font-size: clamp(1em, 2vw, 1.5em);"></div>
+        <button class="menu-btn" onpointerdown="location.reload()">VỀ MENU CHÍNH</button>
+    </div>
+   <script type="module">
+        
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, orderBy, limit, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBZngS1RWl30f5EHGniUvaDA6vuFElT0BA",
+        authDomain: "biobyte-anatomy.firebaseapp.com",
+        projectId: "biobyte-anatomy",
+        storageBucket: "biobyte-anatomy.firebasestorage.app",
+        messagingSenderId: "994616394548",
+        appId: "1:994616394548:web:2af0c15eeb91a2f799db61",
+        measurementId: "G-VG3EDZ647G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    window.db = db;
+    window.doc = doc;
+    window.setDoc = setDoc;
+    window.updateDoc = updateDoc;
+    window.collection = collection;
+
+    window.loginGoogle = async function() {
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error) {
+            console.error("Lỗi đăng nhập:", error);
+        }
+    };
+
+    window.logout = async function() {
+        await signOut(auth);
+        localStorage.clear(); 
+        location.reload(); 
+    };
+
+    const lbContent = document.getElementById('online-lb-content');
+    const q = query(collection(db, "leaderboard"), orderBy("wins", "desc"), limit(10));
+
+    onSnapshot(q, (snapshot) => {
+        lbContent.innerHTML = '';
+        let rank = 1;
+        snapshot.forEach((doc) => {
+            const data = doc.data();
+            const isMe = window.currentUser && doc.id === window.currentUser.uid;
+            
+            lbContent.innerHTML += `
+                <div class="lb-row" style="display: flex; flex-direction: column; padding: 5px 0; border-bottom: 1px solid rgba(0, 243, 255, 0.2); ${isMe ? 'background: rgba(255, 215, 0, 0.1);' : ''}">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="lb-name" style="${isMe ? 'color: var(--gold); font-weight: bold;' : ''}">
+                            #${rank} ${data.name || 'BÁC SĨ ẨN DANH'} ${isMe ? '<span style="font-size: 0.8em;">(BẠN)</span>' : ''}
+                        </span>
+                        <span class="lb-wins">${data.streak || 0} Chuỗi 🔥</span>
+                    </div>
+                    <div style="font-size: 0.85em; color: #888; display: flex; gap: 10px; margin-top: 2px;">
+                        <span>💀 Tử vong: <span style="color: #ff2a2a;">${data.losses || 0}</span></span>
+                        <span>🏥 Cứu sống: <span style="color: #00ff66;">${data.wins || 0}</span></span>
+                    </div>
+                </div>
+            `;
+            rank++;
+        });
+    });
+
+    let unsubUser = null;
+    onAuthStateChanged(auth, (user) => {
+        const btnLogin = document.getElementById('btn-login');
+        const btnLogout = document.getElementById('btn-logout');
+        let knownAccounts = JSON.parse(localStorage.getItem('bb_known_uids') || '[]');
+
+        if (!knownAccounts.includes(user.uid) && knownAccounts.length >= 1) {
+            alert("HỆ THỐNG: Thiết bị này đã đạt giới hạn 1 tài khoản.");
+            window.logout();
+            return;
+        }
+
+        if (!knownAccounts.includes(user.uid)) {
+            knownAccounts.push(user.uid);
+            localStorage.setItem('bb_known_uids', JSON.stringify(knownAccounts));
+        }
+        if (user) {
+            window.currentUser = user;
+            btnLogin.style.display = 'none';
+            btnLogout.style.display = 'block';
+
+            if (unsubUser) unsubUser();
+            unsubUser = onSnapshot(doc(db, "leaderboard", user.uid), (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    window.wins = data.wins || 0;
+                    window.losses = data.losses || 0;
+                    window.winStreak = data.streak || 0;
+                    
+                    if(data.name) {
+                        window.userName = data.name;
+                        localStorage.setItem('biobyte_user', data.name);
+                    }
+
+                    saveLocal();
+                    if (window.updateProfileUI) window.updateProfileUI();
+                } else {
+                    setDoc(doc(db, "leaderboard", user.uid), {
+                        name: window.userName || "BÁC SĨ MỚI",
+                        wins: window.wins,
+                        losses: window.losses,
+                        streak: window.winStreak,
+                        lastUpdated: new Date()
+                    });
+                }
+            });
+        } else {
+            if (unsubUser) unsubUser();
+            window.currentUser = null;
+            btnLogin.style.display = 'block';
+            btnLogout.style.display = 'none';
+        }
+    });
+    </script>
+    <script> 
+    document.addEventListener('keydown', function (e) {
+    if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) ||
+        (e.ctrlKey && e.key === 'U')
+    ) {
+            e.preventDefault();
+            alert("Hành động bị chặn để bảo vệ hệ thống!");
+            return false;
+        }
+    });
+
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    }, false);
+        window.wins = parseInt(localStorage.getItem('biobyte_wins') || '0');
+        window.losses = parseInt(localStorage.getItem('biobyte_losses') || '0');
+        window.winStreak = parseInt(localStorage.getItem('biobyte_streak') || '0');
+        window.tutoState = 0;
+        window.currentWound = null;
+        let currentUser = null;
+        let gameActive = false;
+        let winStreak = parseInt(localStorage.getItem('biobyte_streak') || '0');
+        const names = ["Nguyễn Văn A", "Trần Thị B", "Lê Minh C", "Phạm Hoàng D", "Hoàng Gia E", "Vũ Nhật F", "Đặng Kim G", "Bùi Tiến H"];
+        const causes = ["Tai nạn xe máy", "Ngã cầu thang", "Va chạm khi đá bóng", "Bỏng nhẹ nhà bếp", "Vết cắt kính vỡ", "Trượt chân phòng tắm", "Xô xát học đường"];
+        const genders = ["Nam", "Nữ"];
+        let missClickInGame = false; 
+        let hp = 100, timeLeft = 0, isPlaying = false, currentTool = 'ice', timer, audioCtx;
+        let skinZones = [], currentIndex = 0, currentDifficulty = '';
+        let sfxVol = 0.8, bgmVol = 0.5, isDarkMode = false;
+        let isShock = false, shockTimer = 0, shockInterval = null;
+        let bgm = new Audio('Tense Air - Yugo Kanno.mp3'); 
+        let isTransitioning = false; 
+        bgm.loop = true;
+        let wins = parseInt(localStorage.getItem('biobyte_wins') || '0');
+        let losses = parseInt(localStorage.getItem('biobyte_losses') || '0');
+        let userName = localStorage.getItem('biobyte_user') || 'TÂN BINH';
+        let errorTimeout;
+        let isEnding = false;
+
+        document.getElementById('surgery-table').addEventListener('pointermove', (e) => {
+            if(!isDarkMode || !isPlaying) return;
+            const rect = document.getElementById('surgery-table').getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            document.getElementById('dark-mode-overlay').style.setProperty('--mx', x + 'px');
+            document.getElementById('dark-mode-overlay').style.setProperty('--my', y + 'px');
+        });
+
+        document.getElementById('surgery-table').addEventListener('pointerdown', (e) => {
+            if(!isPlaying || isEnding) return;
+            if(currentTool === 'adrenaline') {
+                handleAdrenaline();
+            }
+        });
+
+        function handleAdrenaline() {
+            if(isShock) {
+                isShock = false;
+                clearInterval(shockInterval);
+                document.getElementById('shock-overlay').style.display = 'none';
+                document.getElementById('shock-text').style.display = 'none';
+                playSfx(1200, 'sine', 0.5);
+                showError(">> ĐÃ CẤP CỨU SỐC PHẢN VỆ THÀNH CÔNG!");
+                hp = Math.min(100, hp + 15);
+            } else {
+                hp -= 15;
+                unlockAchievement("Thuốc thừa", "overdose");
+                showError("⚠ SAI CHỈ ĐỊNH ADRENALINE! CHƯA CÓ DẤU HIỆU SỐC.");
+                playSfx(150, 'square', 0.2);
+                if(hp <= 0 && currentDifficulty) { 
+                    isEnding = true; hp = 0; document.getElementById('hp-fill').style.width = '0%';
+                    showError("💀 SAI LẦM CHẾT NGƯỜI! BỆNH NHÂN ĐÃ TỬ VONG.");
+                    setTimeout(() => endGame(false), 600);
+                }
+            }
+            document.getElementById('hp-fill').style.width = Math.max(0, hp) + '%';
+        }
+
+        function triggerShock() {
+            isShock = true;
+            shockTimer = 5;
+            document.getElementById('shock-overlay').style.display = 'block';
+            document.getElementById('shock-text').style.display = 'block';
+            document.getElementById('shock-text').innerText = "SỐC PHẢN VỆ! TIÊM ADRENALINE: " + shockTimer + "s";
+            playSfx(300, 'sawtooth', 0.5); 
+
+            shockInterval = setInterval(() => {
+                shockTimer--;
+                if(shockTimer > 0) {
+                    document.getElementById('shock-text').innerText = "SỐC PHẢN VỆ! TIÊM ADRENALINE: " + shockTimer + "s";
+                    playSfx(300, 'sawtooth', 0.3);
+                } else {
+                    clearInterval(shockInterval);
+                    if(isShock && !isEnding) {
+                        isEnding = true;
+                        hp = 0;
+                        document.getElementById('hp-fill').style.width = '0%';
+                        showError("💀 BỆNH NHÂN TỬ VONG DO SỐC PHẢN VỆ!");
+                        setTimeout(() => endGame(false), 600);
+                    }
+                }
+            }, 1000);
+        }
+
+        function uiClick() { playSfx(400, 'triangle', 0.05); }
+        function playSfx(f, type='sine', dur=0.1) {
+            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+            g.gain.setValueAtTime(sfxVol * 0.15, audioCtx.currentTime);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+        }
+        function updateSettings() {
+            sfxVol = document.getElementById('vol-sfx').value / 100;
+            bgmVol = document.getElementById('vol-bgm').value / 100;
+            isDarkMode = document.getElementById('toggle-dark-mode').checked;
+
+            document.getElementById('val-sfx').innerText = document.getElementById('vol-sfx').value;
+            document.getElementById('val-bgm').innerText = document.getElementById('vol-bgm').value;
+            bgm.volume = bgmVol;
+
+            localStorage.setItem('biobyte_sfx', sfxVol);
+            localStorage.setItem('biobyte_bgm', bgmVol);
+            localStorage.setItem('biobyte_dark', isDarkMode);
+
+            document.getElementById('dark-mode-overlay').style.display = (isDarkMode && isPlaying) ? 'block' : 'none';
+        }
+        function saveLocal() {
+            localStorage.setItem('biobyte_wins', window.wins);
+            localStorage.setItem('biobyte_losses', window.losses);
+            localStorage.setItem('biobyte_streak', window.winStreak);
+        }
+        function changeName(e) {
+            if (e) e.stopPropagation();
+            
+            let n = prompt("Nhập tên bác sĩ của bạn:", userName);
+            if(n && n.trim().length > 0) {
+                userName = n.trim().toUpperCase();
+                localStorage.setItem('biobyte_user', userName);
+                
+                if (window.currentUser && window.db) {
+                    const userRef = window.doc(window.db, "leaderboard", window.currentUser.uid);
+                    window.updateDoc(userRef, {
+                        name: userName
+                    }).then(() => console.log("Đã đổi tên trên BXH!"));
+                }
+                
+                updateProfileUI();
+            }
+        }
+        function updateProfileUI() {
+            document.getElementById('user-name-display').innerText = `BÁC SĨ: ${userName}`;
+            document.getElementById('stat-win-count').innerText = wins;
+            document.getElementById('stat-loss-count').innerText = losses;
+            
+            const streakEl = document.getElementById('stat-streak-count');
+            if(streakEl) {
+                streakEl.innerText = winStreak;
+                streakEl.style.color = winStreak >= 5 ? "#ff4400" : "#ffaa00"; 
+            }
+        }
+        async function resetData() {
+            if (confirm("CẢNH BÁO: Xóa toàn bộ dữ liệu hiện có và đặt lại bảng xếp hạng về 0?")) {
+                
+                // 1. XÓA TRÊN FIREBASE (Nếu đang đăng nhập)
+                if (window.currentUser && window.db) {
+                    try {
+                        const userRef = window.doc(window.db, "leaderboard", window.currentUser.uid);
+                        // Đặt các thông số về 0 thay vì xóa hẳn tài liệu để giữ tên User
+                        await window.setDoc(userRef, {
+                            wins: 0,
+                            losses: 0,
+                            streak: 0,
+                            lastUpdated: new Date()
+                        }, { merge: true });
+                        console.log("Đã reset dữ liệu trên Cloud");
+                    } catch (e) {
+                        console.error("Lỗi khi reset Cloud:", e);
+                    }
+                }
+
+                // 2. XÓA TRÊN MÁY (LocalStorage)
+                localStorage.clear();
+                
+                // 3. RESET BIẾN TRONG GAME
+                window.wins = 0;
+                window.losses = 0;
+                window.winStreak = 0;
+
+                // 4. LOAD LẠI TRANG
+                alert("Dữ liệu đã được xóa sạch!");
+                location.reload();
+            }
+        }
+        function togglePop(id) { document.getElementById(id).style.display = (document.getElementById(id).style.display==='none')?'flex':'none'; }
+        function showDifficulty() { document.getElementById('main-menu').style.display = 'none'; document.getElementById('diff-menu').style.display = 'flex'; }
+        
+        function showError(msg) {
+            const statusText = document.getElementById('status-text');
+            statusText.innerText = msg;
+            statusText.classList.add('error-text');
+            clearTimeout(errorTimeout);
+            errorTimeout = setTimeout(() => {
+                statusText.classList.remove('error-text');
+                updateHint();
+            }, 1200);
+        }
+
+        function unlockAchievement(name, key) {
+            if(localStorage.getItem(key)) return;
+            localStorage.setItem(key, 'true');
+            document.getElementById('toast-name').innerText = name;
+            document.getElementById('achieve-toast').classList.add('show');
+            playSfx(880, 'square', 0.3);
+            setTimeout(() => document.getElementById('achieve-toast').classList.remove('show'), 4000);
+            updateAchieveUI();
+        }
+    function updateAchieveUI() {
+        const mapping = {
+            'win_easy': 'ach-easy', 'win_medium': 'ach-medium', 'win_hard': 'ach-hard', 'win_hardcore': 'ach-hardcore',
+            'win_streak': 'ach-win-streak', 'win_fast': 'ach-fast', 'win_killer': 'ach-killer', 'win_mixi': 'ach-mixi',
+            'secret_heal': 'ach-secret', 'ach_god_speed': 'ach-god-speed', 'ach_perfect': 'ach-perfect',
+            'ach_clutch': 'ach-clutch', 'ach_century': 'ach-century',
+            // Các thành tựu mới thêm
+            'ach_overdose': 'ach-overdose', 'ach_tuto_done': 'ach-tuto-done'
+        };
+    }
+    function selectTool(tool, btn) {
+    currentTool = tool;
+    
+    // SỬA Ở ĐÂY: Thay 'active' thành 'selected'
+    document.querySelectorAll('.tool').forEach(t => t.classList.remove('selected', 'tuto-highlight'));
+    btn.classList.add('selected'); 
+    
+    playSfx(440, 'sine', 0.1);
+    updateHint();
+
+    // --- LOGIC HƯỚNG DẪN (TUTORIAL) ---
+    if (currentDifficulty === 'tutorial') {
+        const stepTriggers = {
+            'ice': 2, 'heat': 4, 'clamp': [7, 16], 
+            'betadine': [9, 18], 'suture': [11, 20], 
+            'forceps': 14, 'adrenaline': 23
+        };
+        
+        let targetState = stepTriggers[tool];
+        if (Array.isArray(targetState)) {
+            if (targetState.includes(tutoState)) nextTutorialStep();
+        } else {
+            if (tutoState === targetState) nextTutorialStep();
+        }
+    }
+}
+       function updateHint() {
+            const hints = { 
+                'ice': '> Dùng túi đá chườm lạnh vào vết bầm tím.', 
+                'heat': '> Dùng túi nhiệt vào vết bầm đã chườm lạnh.', 
+                'clamp': '> Dùng cầm máu vào vết cắt.', 
+                'betadine': '> Dùng thuốc tím vào vết cắt đã cầm máu.', 
+                'suture': '> Dùng Khâu vào vết cắt đã bôi thuốc tím.',
+                'forceps': '> Dùng kẹp để gắp DỊ VẬT (kính vỡ) ra khỏi cơ thể.',
+                'adrenaline': '> Tiêm khẩn cấp khi bệnh nhân SỐC PHẢN VỆ.' 
+            };
+            
+            // Ưu tiên hiện cảnh báo sốc phản vệ nếu đang bị sốc trong Tutorial
+            if (isShock && currentDifficulty === 'tutorial') {
+                document.getElementById('status-text').innerText = "💡 CẤP CỨU: Bệnh nhân bị SỐC! Chọn ADRENALINE (Phím 7) và bấm vào BÀN MỔ ngay!";
+                return;
+            }
+
+            if (currentDifficulty === 'tutorial') {
+                let target = document.querySelector('.wound:not(.stitched):not(.healed-bruise)');
+                if (target) {
+                    if (target.classList.contains('bruise')) {
+                        let step = target.dataset.step;
+                        document.getElementById('status-text').innerText = !step ? 
+                            "💡 HƯỚNG DẪN: Chọn CHƯỜM LẠNH (Phím 1) rồi bấm vào VẾT BẦM." : 
+                            "💡 HƯỚNG DẪN: Chọn CHƯỜM ẤM (Phím 2) để làm tan vết bầm.";
+                    } else if (target.classList.contains('foreign')) {
+                        let step = target.dataset.step;
+                        let next = !step ? "KẸP GẮP (Phím 6) để rút kính" : (step === 'removed' ? "CẦM MÁU (Phím 3)" : (step === 'clamped' ? "SÁT TRÙNG (Phím 4)" : "KHÂU (Phím 5)"));
+                        document.getElementById('status-text').innerText = `💡 HƯỚNG DẪN: Dùng ${next} lên VẾT THƯƠNG CÓ DỊ VẬT.`;
+                    } else {
+                        let step = target.dataset.step;
+                        let next = !step ? "CẦM MÁU (Phím 3)" : (step === 'clamped' ? "SÁT TRÙNG (Phím 4)" : "KHÂU (Phím 5)");
+                        document.getElementById('status-text').innerText = `💡 HƯỚNG DẪN: Dùng ${next} lên VẾT CẮT.`;
+                    }
+                    return;
+                }
+            }
+            document.getElementById('status-text').innerText = hints[currentTool] || "> HỆ THỐNG SẴN SÀNG.";
+        }
+        //
+        function markReadChangelog() {
+            togglePop('changelog');
+            const notif = document.getElementById('version-notif');
+            if (notif) {
+                notif.style.display = 'none'; // Ẩn thông báo sau khi đã xem
+                localStorage.setItem('biobyte_version_read', '5.0');
+            }
+        }
+
+        // Kiểm tra khi load trang nếu đã đọc version này chưa
+        window.addEventListener('load', () => {
+            const lastRead = localStorage.getItem('biobyte_version_read');
+            if (lastRead === '5.0') {
+                const notif = document.getElementById('version-notif');
+                if (notif) notif.style.display = 'none';
+            }
+        });
+        function startGame(mode) {
+            isEnding = false;
+            missClickInGame = false;
+            currentDifficulty = mode;
+            bgm.volume = bgmVol; 
+            bgm.play().catch(e => console.log("Trình duyệt chặn tự động phát"));
+            gameActive = true;
+
+            document.getElementById('leaderboard').style.opacity = '0';
+            document.getElementById('leaderboard').style.visibility = 'hidden';
+            document.getElementById('user-profile').style.opacity = '0';
+            document.getElementById('user-profile').style.visibility = 'hidden';
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('diff-menu').style.display = 'none';
+            document.getElementById('dark-mode-overlay').style.display = isDarkMode ? 'block' : 'none';
+            
+            isPlaying = true; hp = 100; currentIndex = 0;
+            if(mode === 'hardcore') { document.body.classList.add('hardcore-mode'); timeLeft = 80; } 
+            else { document.body.classList.remove('hardcore-mode'); timeLeft = (mode === 'easy') ? 120 : (mode === 'medium') ? 100 : 80; }
+            const gender = genders[Math.floor(Math.random() * genders.length)];
+            let pName = names[Math.floor(Math.random() * names.length)];
+            if (mode === 'hardcore' && Math.random() < 0.1) { 
+                pName = "Phùng Thanh Độ";
+            }
+            document.getElementById('p-name').innerText = pName;
+            document.getElementById('p-age').innerText = Math.floor(Math.random() * 50) + 10;
+            document.getElementById('p-gender').innerText = gender;
+            document.getElementById('p-cause').innerText = (mode === 'hardcore') ? "ĐA CHẤN THƯƠNG PHỨC TẠP" : causes[Math.floor(Math.random()*causes.length)];
+            document.getElementById('body-map-img').src = (gender === "Nam") ? "boy.jpg" : "girl.jpg";
+            const anatomy = [ {id:'loc-head', name:'DA ĐẦU', skin:'#f5d1b0'}, {id:'loc-chest', name:'LỒNG NGỰC', skin:'#e0ac69'}, {id:'loc-arm-l', name:'TAY TRÁI', skin:'#d8a05e'}, {id:'loc-arm-r', name:'TAY PHẢI', skin:'#d8a05e'}, {id:'loc-abd-u', name:'BỤNG TRÊN', skin:'#e8be8e'}, {id:'loc-leg-l', name:'CHÂN TRÁI', skin:'#cf9552'}, {id:'loc-leg-r', name:'CHÂN PHẢI', skin:'#cf9552'} ];
+            let zoneCount = (mode === 'easy') ? 3 : (mode === 'medium' ? 4 : (mode === 'hard' ? 6 : 7));
+            skinZones = anatomy.sort(() => 0.5 - Math.random()).slice(0, zoneCount);
+            loadZone();
+            
+            timer = setInterval(() => {
+                if(!isPlaying) return;
+                
+                let wounds = document.querySelectorAll('.wound:not(.stitched):not(.healed-bruise)');
+                let cnt = wounds.length;
+                
+                if(cnt > 0) {
+                    timeLeft--;
+                    let baseDrain = (currentDifficulty === 'hardcore') ? 1.2 : 0.75; 
+                    let difficultyMult = (mode === 'easy' ? 0.2 : (mode === 'medium' ? 0.4 : 0.6));
+                    hp -= (cnt * (currentDifficulty === 'hardcore' ? baseDrain : difficultyMult)); 
+                }
+
+                if(!isShock && currentDifficulty !== 'tutorial' && Math.random() < 0.03 && timeLeft < (currentDifficulty==='hardcore'?75:100) && hp > 0) {
+                    triggerShock();
+                }
+
+                if(hp < 35) { document.getElementById('danger-overlay').classList.add('critical-hit'); } 
+                else { document.getElementById('danger-overlay').classList.remove('critical-hit'); }
+                
+                document.getElementById('hp-fill').style.width = Math.max(0, hp) + '%';
+                document.getElementById('time-text').innerText = `${Math.floor(timeLeft/60)}:${(timeLeft%60).toString().padStart(2,'0')}`;
+                document.getElementById('hr-text').innerText = Math.floor(70 + cnt*12 + (100-hp)*0.4) + " BPM";
+                
+                if(hp <= 0 || timeLeft <= 0) endGame(false);
+            }, 1000);
+        }
+        function loadZone() {
+            const current = skinZones[currentIndex];
+            document.getElementById('surgery-table').style.backgroundColor = current.skin;
+            document.getElementById('organ-label').innerText = `VÙNG ${currentIndex + 1}/${skinZones.length}: ${current.name}`;
+            document.querySelectorAll('.map-zone').forEach(z => z.classList.remove('zone-active'));
+            document.getElementById(current.id).classList.add('zone-active');
+            document.querySelectorAll('.wound').forEach(w => w.remove());
+            if (currentDifficulty === 'tutorial') { spawnTutorialWounds(); } 
+            else { spawnWounds((currentDifficulty === 'hardcore') ? 6 : (currentDifficulty === 'hard' ? 5 : 4)); }
+        }
+        function spawnTutorialWounds() {
+            const table = document.getElementById('surgery-table');
+
+            // 1. Vết cắt (Cut)
+            const cutWound = document.createElement('div'); cutWound.className = 'wound cut';
+            cutWound.style.top = '30%'; cutWound.style.left = '30%'; cutWound.style.transform = `translate(-50%, -50%) rotate(45deg)`;
+            const line = document.createElement('div'); line.className = 'cut-line'; cutWound.appendChild(line);
+            cutWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(cutWound, 'cut'); });
+            table.appendChild(cutWound);
+
+            // 2. Vết bầm (Bruise)
+            const bruiseWound = document.createElement('div'); bruiseWound.className = 'wound bruise';
+            bruiseWound.style.top = '70%'; bruiseWound.style.left = '70%';
+            bruiseWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(bruiseWound, 'bruise'); });
+            table.appendChild(bruiseWound);
+
+            // 3. Vết thương Dị vật (Foreign - Kính vỡ)
+            const foreignWound = document.createElement('div'); foreignWound.className = 'wound foreign';
+            foreignWound.style.top = '50%'; foreignWound.style.left = '60%'; foreignWound.style.transform = `translate(-50%, -50%) rotate(-15deg)`;
+            const foreignLine = document.createElement('div'); foreignLine.className = 'cut-line'; foreignWound.appendChild(foreignLine);
+            
+            const shard = document.createElement('div'); 
+            shard.className = 'glass-shard';
+            shard.style.clipPath = "polygon(50% 0%, 100% 70%, 60% 100%, 0% 60%)";
+            shard.style.transform = `rotate(10deg)`;
+            foreignWound.appendChild(shard);
+            
+            foreignWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(foreignWound, 'foreign'); });
+            table.appendChild(foreignWound);
+
+            // 4. Sự kiện Sốc phản vệ (Sau 12 giây khởi tạo tutorial)
+            setTimeout(() => {
+                // Chỉ kích hoạt nếu người chơi vẫn đang trong chế độ tutorial và chưa kết thúc game
+                if (currentDifficulty === 'tutorial' && hp > 0 && !isEnding) {
+                    triggerShock();
+                    updateHint(); // Cập nhật lại Text để giục người chơi tiêm Adrenaline
+                }
+            }, 12000);
+        }
+        function spawnWounds(count) {
+            const table = document.getElementById('surgery-table');
+            let positions = [];
+            for (let i = 0; i < count; i++) {
+                const w = document.createElement('div');
+                let r = Math.random();
+                let type = r > 0.7 ? 'foreign' : (r > 0.4 ? 'cut' : 'bruise'); 
+                
+                let tx, ty, safe = false;
+                while(!safe) {
+                    tx = 15 + Math.random() * 70; ty = 15 + Math.random() * 70;
+                    safe = positions.every(p => Math.hypot(p.x - tx, p.y - ty) > 18);
+                    if(positions.length === 0) safe = true;
+                }
+                positions.push({x: tx, y: ty});
+                
+                if (type === 'foreign') {
+                    w.className = `wound foreign`; w.style.top = ty + '%'; w.style.left = tx + '%';
+                    w.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+                    const line = document.createElement('div'); line.className = 'cut-line'; w.appendChild(line);
+                    
+                    // Tạo mảnh kính vỡ
+                    const obj = document.createElement('div'); 
+                    obj.className = 'glass-shard'; 
+                    // Render ngẫu nhiên các hình dạng mảnh kính khác nhau
+                    const polygons = [
+                        "polygon(50% 0%, 100% 70%, 60% 100%, 0% 60%)",
+                        "polygon(20% 0%, 100% 30%, 80% 100%, 0% 80%)",
+                        "polygon(40% 0%, 100% 80%, 40% 100%, 0% 50%)"
+                    ];
+                    obj.style.clipPath = polygons[Math.floor(Math.random() * polygons.length)];
+                    // Đảo ngẫu nhiên góc nghiêng của mảnh kính cho tự nhiên
+                    obj.style.transform = `rotate(${Math.random() * 40 - 20}deg)`;
+                    
+                    w.appendChild(obj);
+                } else if(type === 'cut') {
+                    w.className = `wound cut`; w.style.top = ty + '%'; w.style.left = tx + '%';
+                    w.style.transform = `translate(-50%, -50%) rotate(${Math.random() * 360}deg)`;
+                    const line = document.createElement('div'); line.className = 'cut-line'; w.appendChild(line);
+                } else {
+                    w.className = `wound bruise`; w.style.top = ty + '%'; w.style.left = tx + '%';
+                }
+                w.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(w, type); });
+                table.appendChild(w);
+            }
+        }
+        function handleWound(w, type) {
+            if (!isPlaying || isEnding) return;
+
+            if (currentTool === 'adrenaline') {
+                handleAdrenaline();
+                return;
+            }
+
+            let isCorrect = false;
+            let errorMsg = "";
+
+            // 1. XỬ LÝ VẾT BẦM
+            if (type === 'bruise') {
+                if (currentTool === 'ice') {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 3) return;
+                    playSfx(800); w.classList.add('iced'); w.dataset.step = "iced";
+                    isCorrect = true;
+                } else if (currentTool === 'heat' && w.dataset.step === "iced") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 5) return;
+                    playSfx(1000);
+                    if (currentDifficulty !== 'tutorial') {
+                        let healBruise = (currentDifficulty === 'hardcore') ? 4 : (currentDifficulty === 'hard' ? 3 : 5);
+                        hp = Math.min(100, hp + healBruise);
+                    }
+                    w.style.opacity = '0'; 
+                    // FIX LỖI Ở ĐÂY: Tutorial không được gọi checkClear lung tung
+                    setTimeout(() => { 
+                        w.remove(); 
+                        if (currentDifficulty !== 'tutorial') checkClear(); 
+                    }, 300);
+                    isCorrect = true;
+                } else {
+                    errorMsg = "⚠ SAI CÔNG CỤ! VẾT BẦM CẦN ĐÁ/ẤM.";
+                }
+            } 
+            
+            // 2. XỬ LÝ VẾT RÁCH
+            else if (type === 'cut') {
+                if (currentTool === 'clamp' && !w.dataset.step) {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 8) return;
+                    playSfx(500); w.classList.add('clamped'); w.dataset.step = "clamped";
+                    isCorrect = true;
+                } else if (currentTool === 'betadine' && w.dataset.step === "clamped") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 10) return;
+                    playSfx(700); w.classList.add('cleaned'); w.dataset.step = "cleaned";
+                    isCorrect = true;
+                } else if (currentTool === 'suture' && w.dataset.step === "cleaned") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 12) return;
+                    playSfx(900, 'sawtooth', 0.4); w.classList.add('stitched'); w.dataset.step = "finished";
+                    if (currentDifficulty !== 'tutorial') {
+                        let healCut = (currentDifficulty === 'hardcore') ? 4 : (currentDifficulty === 'hard' ? 5 : 8);
+                        hp = Math.min(100, hp + healCut);
+                        setTimeout(() => checkClear(), 1000);
+                    }
+                    isCorrect = true;
+                } else {
+                    errorMsg = " ⚠ SAI QUY TRÌNH! CẦM MÁU > SÁT TRÙNG > KHÂU.";
+                }
+            } 
+            
+            // 3. XỬ LÝ DỊ VẬT
+            else if (type === 'foreign') {
+                if (currentTool === 'forceps' && !w.dataset.step) {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 15) return;
+                    playSfx(600);
+                    let shard = w.querySelector('.glass-shard');
+                    if (shard) {
+                        shard.style.transform = `translateY(-40px) scale(1.1) ` + shard.style.transform;
+                        shard.style.opacity = '0';
+                    }
+                    w.dataset.step = "removed";
+                    isCorrect = true;
+                } else if (currentTool === 'clamp' && w.dataset.step === "removed") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 17) return;
+                    playSfx(500); w.classList.add('clamped'); w.dataset.step = "clamped"; isCorrect = true;
+                } else if (currentTool === 'betadine' && w.dataset.step === "clamped") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 19) return;
+                    playSfx(700); w.classList.add('cleaned'); w.dataset.step = "cleaned"; isCorrect = true;
+                } else if (currentTool === 'suture' && w.dataset.step === "cleaned") {
+                    if (currentDifficulty === 'tutorial' && tutoState !== 21) return;
+                    playSfx(900, 'sawtooth', 0.4); w.classList.add('stitched'); w.dataset.step = "finished";
+                    if (currentDifficulty !== 'tutorial') {
+                        let healCut = (currentDifficulty === 'hardcore') ? 4 : (currentDifficulty === 'hard' ? 5 : 8);
+                        hp = Math.min(100, hp + healCut);
+                        setTimeout(() => checkClear(), 1000);
+                    }
+                    isCorrect = true;
+                } else {
+                    errorMsg = !w.dataset.step ? "⚠ CẦN GẮP KÍNH VỠ RA TRƯỚC!" : "⚠ SAI QUY TRÌNH DỊ VẬT!";
+                }
+            }
+
+            // PHẢN HỒI
+            if (isCorrect) {
+                if (currentDifficulty === 'tutorial') {
+                    // Ngăn việc click liên tục làm nhảy nhiều bước tutorial cùng lúc
+                    const currentS = tutoState;
+                    nextTutorialStep();
+                }
+            } else {
+                missClickInGame = true;
+                if (currentDifficulty === 'tutorial') {
+                    showError(errorMsg);
+                    playSfx(150, 'square', 0.2);
+                } else if (currentDifficulty === 'hardcore') {
+                    if (!isEnding) {
+                        isEnding = true;
+                        hp = 0;
+                        document.getElementById('hp-fill').style.width = '0%';
+                        showError("💀 THIẾU SÓT CHẾT NGƯỜI! BỆNH NHÂN ĐÃ TỬ VONG.");
+                        setTimeout(() => endGame(false), 600);
+                    }
+                } else {
+                    hp -= 10;
+                    playSfx(150, 'square', 0.2);
+                    showError(errorMsg);
+                }
+            }
+
+            if (currentDifficulty === 'tutorial') {
+                document.getElementById('hp-fill').style.width = '100%';
+            } else {
+                document.getElementById('hp-fill').style.width = Math.max(0, hp) + '%';
+            }
+        }
+        function checkClear() {
+            const remainingWounds = document.querySelectorAll('.wound:not(.stitched):not(.healed-bruise)').length;
+            
+            if (remainingWounds === 0 && !isTransitioning) {
+                if (currentDifficulty === 'tutorial') {
+                    isPlaying = false;
+                    clearInterval(timer);
+                    bgm.pause();
+                    alert("Chúc mừng bác sĩ đã hoàn thành hướng dẫn!");
+                    document.getElementById('dark-mode-overlay').style.display = 'none';
+                    document.getElementById('main-menu').style.display = 'flex';
+                    if (currentDifficulty === 'hardcore' && !missClickInGame && playTime < 25) {
+                        unlockAchievement("Bàn tay kim cương", "god-tier");
+                    }
+                    
+                    // Thành tựu mổ trong trạng thái sốc
+                    if (isShock) {
+                        unlockAchievement("Mổ đêm", "blind-surgery");
+                    }
+                } else {
+                    isTransitioning = true;
+                    currentIndex++;
+                    
+                    if (currentIndex < skinZones.length) {
+                        setTimeout(() => {
+                            loadZone();
+                            isTransitioning = false; 
+                        }, 800);
+                    } else {
+                        endGame(true);
+                    }
+                }
+            }
+        }
+        function endGame(win) { 
+            if(isPlaying === false && !win) return;
+            isPlaying = false; 
+            isEnding = true;
+            clearInterval(timer);
+            isShock = false;
+            clearInterval(shockInterval);
+            document.getElementById('shock-overlay').style.display = 'none';
+            document.getElementById('shock-text').style.display = 'none';
+            document.getElementById('dark-mode-overlay').style.display = 'none';
+            
+            bgm.pause();
+            bgm.currentTime = 0; 
+
+            document.getElementById('end-screen').style.display = 'flex';
+            const endTitle = document.getElementById('end-title');
+            const endStats = document.getElementById('end-stats');
+
+            if(win) {
+                playWinSound();
+                wins++; winStreak++;
+                localStorage.setItem('biobyte_wins', wins);
+                localStorage.setItem('biobyte_streak', winStreak);
+                window.wins++; window.winStreak++;
+                
+                endTitle.innerText = "SUCCESS";
+                endTitle.style.color = 'var(--green)';
+                endStats.innerText = `TIME REMAINING: ${timeLeft} SECONDS`;
+
+                if(currentDifficulty === 'easy') unlockAchievement("Cứu tinh học đường", "win_easy");
+                if(currentDifficulty === 'medium') unlockAchievement("Hậu duệ Hải Thượng", "win_medium");
+                if(currentDifficulty === 'hard') unlockAchievement("Bàn tay vàng", "win_hard");
+                if(timeLeft > 40) unlockAchievement("Phù thủy thời gian", "win_fast");
+                if(winStreak >= 5) unlockAchievement("Bác sĩ bất bại", "win_streak");
+                if(document.getElementById('p-name').innerText === "Phùng Thanh Độ") unlockAchievement("Tộc trưởng Độ Mixi", "win_mixi");
+                
+                if(currentDifficulty === 'hardcore') {
+                    unlockAchievement("Huyền thoại y khoa", "win_hardcore");
+                    if(timeLeft > 20) setTimeout(() => unlockAchievement("Nhát cắt tử thần", "ach_god_speed"), 1000);
+                }
+                if(!missClickInGame) unlockAchievement("Sự tĩnh lặng của bác sĩ", "ach_perfect");
+                if(hp < 5) unlockAchievement("Trạm cấp cứu cuối cùng", "ach_clutch");
+                if(wins >= 100) unlockAchievement("Kẻ kiến tạo kỷ nguyên", "ach_century");
+            } else {
+                playLossSound();
+                losses++; winStreak = 0; 
+                localStorage.setItem('biobyte_losses', losses);
+                localStorage.setItem('biobyte_streak', winStreak);
+                window.losses++; window.winStreak = 0; 
+                endTitle.innerText = "THẤT BẠI";
+                endTitle.style.color = 'var(--red)';
+                endStats.innerText = "BỆNH NHÂN ĐÃ TỬ VONG.";
+
+                if(losses >= 50) unlockAchievement("Kẻ thanh trừng", "win_killer");
+            }
+            updateProfileUI();
+
+            if (window.currentUser && window.db) {
+                const userRef = window.doc(window.db, "leaderboard", window.currentUser.uid);
+                window.setDoc(userRef, {
+                    name: userName, wins: window.wins, losses: window.losses, streak: window.winStreak, lastUpdated: new Date()
+                }, { merge: true }).then(() => console.log("Đã lên mây!"));
+            }
+        }
+        function playWinSound() {
+            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+                    o.type = 'triangle'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    g.gain.setValueAtTime(sfxVol * 0.2, audioCtx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(); o.stop(audioCtx.currentTime + 0.8);
+                }, i * 150);
+            });
+        }
+        function playLossSound() {
+            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let o = audioCtx.createOscillator(); let g = audioCtx.createGain();
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(110, audioCtx.currentTime);
+            g.gain.setValueAtTime(sfxVol * 0.3, audioCtx.currentTime);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 2);
+        }
+        function startTutorial() {
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('skip-tuto').style.display = 'block';
+            document.getElementById('tutorial-overlay').style.display = 'block';
+            currentDifficulty = 'tutorial';
+            isPlaying = true; hp = 100;
+            skinZones = [{id:'loc-chest', name:'PHÒNG HƯỚNG DẪN', skin:'#e0ac69'}];
+            currentIndex = 0;
+            
+            // Xóa sạch bàn mổ
+            const table = document.getElementById('surgery-table');
+            table.innerHTML = '<div id="dark-mode-overlay"></div><div id="organ-label">PHÒNG HƯỚNG DẪN</div>';
+            table.style.backgroundColor = skinZones[0].skin;
+            
+            tutoState = 0;
+            nextTutorialStep(); // Bắt đầu chạy kịch bản
+        }
+
+        function spawnTutorialWounds() { /* Để trống, vì Tutorial sẽ đẻ vết thương tự động theo từng bước */ }
+
+        function nextTutorialStep() {
+            if (currentDifficulty !== 'tutorial') return;
+            tutoState++;
+            const dialog = document.getElementById('tuto-dialog');
+            const arrow = document.getElementById('tuto-arrow');
+            document.querySelectorAll('.tool').forEach(t => t.classList.remove('tuto-highlight'));
+
+            if (tutoState === 1) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Xin chào bác sĩ mới! Tôi là AI Trợ lý. Hôm nay tôi sẽ hướng dẫn bạn cách chữa trị các loại chấn thương.<br><button class="tuto-btn" onclick="nextTutorialStep()">TIẾP TỤC</button>`;
+                arrow.style.display = 'none';
+            } 
+            // --- VẾT BẦM ---
+            else if (tutoState === 2) {
+                const table = document.getElementById('surgery-table');
+                currentWound = document.createElement('div'); currentWound.className = 'wound bruise';
+                currentWound.style.top = '50%'; currentWound.style.left = '50%';
+                currentWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(currentWound, 'bruise'); });
+                table.appendChild(currentWound);
+
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Đầu tiên là VẾT BẦM TÍM. Bước 1: Hãy nhấp vào <b>TÚI ĐÁ CHƯỜM LẠNH (Phím 1)</b>.`;
+                highlightElement('t1');
+            } else if (tutoState === 3) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 2: Bấm vào Vết bầm tím trên bàn mổ để chườm lạnh.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 4) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 3: Đổi sang <b>TÚI CHƯỜM ẤM (Phím 2)</b>.`;
+                highlightElement('t2');
+            } else if (tutoState === 5) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 4: Bấm vào Vết bầm đã chườm lạnh để làm tan máu bầm.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 6) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> 🎉 <b>CHÚC MỪNG!</b> Bạn đã xử lý xong Vết bầm. Giờ ta chuyển sang VẾT RÁCH (Cần 3 bước).<br><button class="tuto-btn" onclick="nextTutorialStep()">TIẾP TỤC</button>`;
+                arrow.style.display = 'none';
+            } 
+            // --- VẾT CẮT ---
+            else if (tutoState === 7) {
+                const table = document.getElementById('surgery-table');
+                currentWound = document.createElement('div'); currentWound.className = 'wound cut';
+                currentWound.style.top = '40%'; currentWound.style.left = '60%'; currentWound.style.transform = `translate(-50%, -50%) rotate(45deg)`;
+                const line = document.createElement('div'); line.className = 'cut-line'; currentWound.appendChild(line);
+                currentWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(currentWound, 'cut'); });
+                table.appendChild(currentWound);
+
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 1: Chọn <b>CẦM MÁU (Phím 3)</b>.`;
+                highlightElement('t3');
+            } else if (tutoState === 8) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Kẹp Cầm máu vào vết rách.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 9) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 2: Chọn <b>SÁT TRÙNG (Phím 4)</b>.`;
+                highlightElement('t4');
+            } else if (tutoState === 10) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bôi thuốc tím lên vết rách để sát trùng.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 11) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 3: Chọn <b>KIM KHÂU (Phím 5)</b>.`;
+                highlightElement('t5');
+            } else if (tutoState === 12) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bấm vào vết thương để đóng miệng nó lại.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 13) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> 🎉 <b>TUYỆT VỜI!</b> Bạn học rất nhanh. Cuối cùng, hãy xử lý ca phức tạp nhất: <b>DỊ VẬT CẮM VÀO DA</b>.<br><button class="tuto-btn" onclick="nextTutorialStep()">BẮT ĐẦU</button>`;
+                arrow.style.display = 'none';
+            }
+            // --- DỊ VẬT ---
+            else if (tutoState === 14) {
+                const table = document.getElementById('surgery-table');
+                currentWound = document.createElement('div'); currentWound.className = 'wound foreign';
+                currentWound.style.top = '60%'; currentWound.style.left = '40%'; currentWound.style.transform = `translate(-50%, -50%) rotate(-15deg)`;
+                const line = document.createElement('div'); line.className = 'cut-line'; currentWound.appendChild(line);
+                const shard = document.createElement('div'); shard.className = 'glass-shard';
+                shard.style.clipPath = "polygon(50% 0%, 100% 70%, 60% 100%, 0% 60%)"; shard.style.transform = `rotate(10deg)`;
+                currentWound.appendChild(shard);
+                currentWound.addEventListener('pointerdown', (e) => { e.stopPropagation(); handleWound(currentWound, 'foreign'); });
+                table.appendChild(currentWound);
+
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bước 1: Chọn <b>KẸP GẮP (Phím 6)</b> để gắp kính ra ngoài.`;
+                highlightElement('t6');
+            } else if (tutoState === 15) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Bấm vào kính vỡ để rút nó ra.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 16) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Kính đã được rút! Giờ nó trở thành vết rách hở rỉ máu. Hãy làm lại 3 bước trước: <b>CẦM MÁU (Phím 3)</b>.`;
+                highlightElement('t3');
+            } else if (tutoState === 17) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Cầm máu vết thương hở.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 18) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Tiếp theo: Chọn <b>SÁT TRÙNG (Phím 4)</b>.`;
+                highlightElement('t4');
+            } else if (tutoState === 19) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Sát trùng vết thương.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 20) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Cuối cùng: Chọn <b>KIM KHÂU (Phím 5)</b>.`;
+                highlightElement('t5');
+            } else if (tutoState === 21) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Khâu vết thương hở lại.`;
+                highlightWound(currentWound);
+            } else if (tutoState === 22) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> <b>HOÀN HẢO!</b> Bạn có đôi bàn tay rất khéo...<br><span style="color:red">⚠ CẢNH BÁO: BỆNH NHÂN ĐANG SỐC PHẢN VỆ! CẤP CỨU NGAY!</span><br><button class="tuto-btn" onclick="nextTutorialStep()" style="background:var(--red); color:white;">XỬ LÝ</button>`;
+                arrow.style.display = 'none';
+            }
+            // --- SỐC PHẢN VỆ ---
+            else if (tutoState === 23) {
+                isShock = true; 
+                document.getElementById('shock-overlay').style.display = 'block';
+                document.getElementById('shock-text').style.display = 'block';
+                document.getElementById('shock-text').innerText = "SỐC PHẢN VỆ! (KHÔNG ĐẾM THỜI GIAN)";
+                playSfx(300, 'sawtooth', 0.5);
+
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Khi màn hình nhấp nháy, ngay lập tức chọn <b>ADRENALINE (Phím 7)</b>!`;
+                highlightElement('t7');
+            } else if (tutoState === 24) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> Nhanh lên! <b>BẤM VÀO BẤT KỲ ĐÂU TRÊN DA (Bàn Mổ)</b> để tiêm thuốc vào cơ thể!`;
+                highlightWound(document.getElementById('surgery-table'));
+            } else if (tutoState === 25) {
+                dialog.innerHTML = `<span>[HỆ THỐNG]:</span> 🎉 <b>CHÚC MỪNG BÁC SĨ TÀI BA!</b> 🎉<br>Bạn đã vượt qua bài đào tạo xuất sắc và sẵn sàng cho các ca phẫu thuật thực tế.<br><button class="tuto-btn" style="background:gold;" onclick="skipTutorial()">HOÀN THÀNH</button>`;
+                arrow.style.display = 'none';
+            }
+        }
+        function highlightElement(id) {
+            const el = document.getElementById(id);
+            el.classList.add('tuto-highlight');
+            positionArrow(el, -50);
+        }
+        function highlightWound(el) {
+            positionArrow(el, -60);
+        }
+        function positionArrow(el, offsetY) {
+            const arrow = document.getElementById('tuto-arrow');
+            arrow.style.display = 'block';
+            const rect = el.getBoundingClientRect();
+            arrow.style.left = (rect.left + rect.width / 2 - 25) + 'px';
+            arrow.style.top = (rect.top + offsetY) + 'px';
+        }
+
+        function skipTutorial() {
+            tutoState = 99;
+            isPlaying = false;
+            currentDifficulty = '';
+            document.getElementById('tutorial-overlay').style.display = 'none';
+            document.getElementById('skip-tuto').style.display = 'none';
+            document.getElementById('tuto-arrow').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'flex';
+            document.querySelectorAll('.tool').forEach(t => t.classList.remove('tuto-highlight'));
+            document.getElementById('shock-overlay').style.display = 'none';
+            document.getElementById('shock-text').style.display = 'none';
+            document.getElementById('status-text').innerText = "> HỆ THỐNG SẴN SÀNG.";
+            document.getElementById('surgery-table').innerHTML = '<div id="dark-mode-overlay"></div><div id="organ-label">PHÒNG CHỜ</div>';
+            isShock = false;
+        }
+
+        // ================= GẮN MÓC (HOOK) TUTORIAL VÀO GAME GỐC =================
+        
+        // 1. Hook vào hàm selectTool
+        const originalSelectTool = selectTool;
+        selectTool = function(t, btn) {
+            originalSelectTool(t, btn); // Giữ nguyên logic gốc
+            if (currentDifficulty === 'tutorial') {
+                if (t === 'ice' && tutoState === 2) nextTutorialStep();
+                if (t === 'heat' && tutoState === 4) nextTutorialStep();
+                if (t === 'clamp' && tutoState === 7) nextTutorialStep();
+                if (t === 'betadine' && tutoState === 9) nextTutorialStep();
+                if (t === 'suture' && tutoState === 11) nextTutorialStep();
+                if (t === 'forceps' && tutoState === 14) nextTutorialStep();
+                if (t === 'clamp' && tutoState === 16) nextTutorialStep();
+                if (t === 'betadine' && tutoState === 18) nextTutorialStep();
+                if (t === 'suture' && tutoState === 20) nextTutorialStep();
+                if (t === 'adrenaline' && tutoState === 23) nextTutorialStep();
+            }
+        }
+
+        // 2. Hook vào phần cuối hàm handleWound (Dán chèn đoạn này xuống đáy hàm handleWound gốc, TRƯỚC dòng check document.getElementById('hp-fill')...)
+        /* DÁN ĐOẠN HOOK NÀY SAU KHÚC XỬ LÝ LỖI isCorrect CỦA handleWound */
+        /* Bắt đầu hook */
+        if (currentDifficulty === 'tutorial' && isCorrect) {
+            if (type === 'bruise' && w.dataset.step === "iced" && tutoState === 3) nextTutorialStep();
+            if (type === 'bruise' && currentTool === 'heat' && tutoState === 5) setTimeout(nextTutorialStep, 500);
+            if (type === 'cut' && w.dataset.step === "clamped" && tutoState === 8) nextTutorialStep();
+            if (type === 'cut' && w.dataset.step === "cleaned" && tutoState === 10) nextTutorialStep();
+            if (type === 'cut' && w.dataset.step === "finished" && tutoState === 12) setTimeout(nextTutorialStep, 500);
+            if (type === 'foreign' && w.dataset.step === "removed" && tutoState === 15) nextTutorialStep();
+            if (type === 'foreign' && w.dataset.step === "clamped" && tutoState === 17) nextTutorialStep();
+            if (type === 'foreign' && w.dataset.step === "cleaned" && tutoState === 19) nextTutorialStep();
+            if (type === 'foreign' && w.dataset.step === "finished" && tutoState === 21) setTimeout(nextTutorialStep, 500);
+        }
+        /* Kết thúc hook */
+
+        // 3. Hook vào đầu hàm handleAdrenaline
+        const originalHandleAdrenaline = handleAdrenaline;
+        handleAdrenaline = function() {
+            if (currentDifficulty === 'tutorial') {
+                if (tutoState === 24) {
+                    isShock = false;
+                    document.getElementById('shock-overlay').style.display = 'none';
+                    document.getElementById('shock-text').style.display = 'none';
+                    playSfx(1200, 'sine', 0.5);
+                    nextTutorialStep(); // Chuyển sang chúc mừng
+                }
+                return; // Ngăn logic gốc chạy trong tutorial
+            }
+            originalHandleAdrenaline();
+        }
+
+        // 4. Hook tắt thời gian ở tutorial trong khối `setInterval` của timer (Tìm đoạn if(!isPlaying) return; thêm ngay dưới nó):
+        /*
+        if (currentDifficulty === 'tutorial') {
+             document.getElementById('time-text').innerText = "∞:∞";
+             document.getElementById('hr-text').innerText = "75 BPM";
+             document.getElementById('hp-fill').style.width = '100%';
+             return; // Dừng việc tính toán thời gian và mất HP
+        }
+        */
+        
+        // 5. Thay đổi updateHint cho Tutorial (Vì hộp thoại giữa màn hình đã lo vụ chữ rồi)
+        function updateHint() {
+            if (currentDifficulty === 'tutorial') {
+                document.getElementById('status-text').innerText = "> HÃY LÀM THEO HƯỚNG DẪN TRÊN MÀN HÌNH...";
+                return;
+            }
+            const hints = { 
+                'ice': '> Dùng túi đá chườm lạnh vào vết bầm tím.', 
+                'heat': '> Dùng túi nhiệt vào vết bầm đã chườm lạnh.', 
+                'clamp': '> Dùng cầm máu vào vết cắt.', 
+                'betadine': '> Dùng thuốc tím vào vết cắt đã cầm máu.', 
+                'suture': '> Dùng Khâu vào vết cắt đã bôi thuốc tím.',
+                'forceps': '> Dùng kẹp để gắp DỊ VẬT (kính vỡ) ra khỏi cơ thể.',
+                'adrenaline': '> Tiêm khẩn cấp khi bệnh nhân SỐC PHẢN VỆ.' 
+            };
+            document.getElementById('status-text').innerText = hints[currentTool] || "> HỆ THỐNG SẴN SÀNG.";
+        }
+        function backToMenu() {
+            document.getElementById('end-screen').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'flex';
+            document.getElementById('leaderboard').style.opacity = '1';
+            document.getElementById('leaderboard').style.visibility = 'visible';
+            document.getElementById('user-profile').style.opacity = '1';
+            document.getElementById('user-profile').style.visibility = 'visible';
+        }
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying) return;
+            const tools = {
+                '1': { id: 't1', name: 'ice' },
+                '2': { id: 't2', name: 'heat' },
+                '3': { id: 't3', name: 'clamp' },
+                '4': { id: 't4', name: 'betadine' },
+                '5': { id: 't5', name: 'suture' },
+                '6': { id: 't6', name: 'forceps' },
+                '7': { id: 't7', name: 'adrenaline' }
+            };
+            if (tools[e.key]) {
+                    uiClick();
+                    // Lấy element từ ID đã định nghĩa trong object tools
+                    const toolEl = document.getElementById(tools[e.key].id);
+                    selectTool(tools[e.key].name, toolEl);
+                }
+            if (e.key.toLowerCase() === 'h') {
+                hp = Math.min(100, hp + 10);
+                playSfx(660, 'sine', 0.2);
+                unlockAchievement("Bí mật y khoa", "secret_heal");
+            }
+        });
+        window.onload = () => {
+            updateAchieveUI(); 
+            updateProfileUI();
+            
+            const savedSfx = localStorage.getItem('biobyte_sfx');
+            const savedBgm = localStorage.getItem('biobyte_bgm');
+            const savedDark = localStorage.getItem('biobyte_dark');
+
+            if(savedSfx !== null) { 
+                sfxVol = parseFloat(savedSfx); 
+                document.getElementById('vol-sfx').value = sfxVol * 100;
+                document.getElementById('val-sfx').innerText = Math.round(sfxVol * 100);
+            }
+            if(savedBgm !== null) { 
+                bgmVol = parseFloat(savedBgm); 
+                document.getElementById('vol-bgm').value = bgmVol * 100;
+                document.getElementById('val-bgm').innerText = Math.round(bgmVol * 100);
+                bgm.volume = bgmVol;
+            }
+            if(savedDark === 'true') {
+                isDarkMode = true;
+                document.getElementById('toggle-dark-mode').checked = true;
+            }
+        }
+    </script>
+</body>
+</html>
